@@ -76,8 +76,10 @@ def features(clf, x):
 def frechet_distance(f1, f2):
     m1, m2 = f1.mean(0), f2.mean(0)
     c1, c2 = np.cov(f1, rowvar=False), np.cov(f2, rowvar=False)
-    covmean, _ = linalg.sqrtm(c1 @ c2, disp=False)
-    covmean = covmean.real
+    covmean = linalg.sqrtm(c1 @ c2)  # (newer SciPy removed the `disp` argument)
+    if isinstance(covmean, tuple):
+        covmean = covmean[0]
+    covmean = np.real(covmean)
     return float(((m1 - m2) ** 2).sum() + np.trace(c1 + c2 - 2 * covmean))
 
 
